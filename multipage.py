@@ -1,10 +1,14 @@
 import streamlit as st
+
+# Set page config ONCE here at the absolute entrypoint of the app
+st.set_page_config(page_title="Chemical Reactor Simulator", layout="wide")
+
 from app_models import (
-    model_cfstr_decay, 
-    model_cfstr_step, 
-    model_pfr_tracer, 
-    model_cstr_reaction, 
-    model_cstr_series, 
+    model_cfstr_decay,
+    model_cfstr_step,
+    model_pfr_tracer,
+    model_cstr_reaction,
+    model_cstr_series,
     model_pfr_wehner
 )
 
@@ -20,9 +24,10 @@ selection = st.sidebar.radio("Go to Model:", [
 ])
 
 if selection == "Home":
-    # Import local app script structure
+    # We look for app.py in the current directory directly
     import os
-    with open("streamlit_app/app.py") as f:
+    target_path = "app.py" if os.path.exists("app.py") else "streamlit_app/app.py"
+    with open(target_path) as f:
         code = f.read()
     exec(code)
 elif selection == "1. CFSTR Decay (No Input)":
