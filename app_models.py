@@ -8,18 +8,18 @@ def model_cfstr_decay():
     V = st.slider("Reactor Volume (V) [L]", 10, 500, 100, key="v1")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 1, 50, 10, key="f1")
     C_initial = st.slider("Initial Concentration [mol/L]", 0.1, 10.0, 2.0, key="c_init1")
-    
+
     tau = V / F
     t_max = 5 * tau
     t_points = np.linspace(0, t_max, 100)
     C_t = C_initial * np.exp(-t_points / tau)
-    
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(t_points, C_t, color='green', label='Concentration C(t) - Decay')
     ax.axhline(y=0.0, color='red', linestyle='--', label='Inlet Concentration (C_in = 0)')
     ax.set_xlabel('Time (min)')
     ax.set_ylabel('Concentration (mol/L)')
-    ax.set_title('Exponential Decay in a CSTR')
+    ax.set_title('Exponential Decay in a CFSTR')
     ax.grid(True, linestyle=':')
     ax.legend()
     st.pyplot(fig)
@@ -30,19 +30,19 @@ def model_cfstr_step():
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 0.5, 20.0, 1.0, key="f2")
     C_in = st.slider("New Inlet Concentration (C_in) [mol/L]", 0.1, 10.0, 5.0, key="cin2")
     C_initial = st.slider("Initial Reactor Concentration (C_initial) [mol/L]", 0.0, 5.0, 1.0, key="c_init2")
-    
+
     tau = V / F
     t_max = 5 * tau
     t_points = np.linspace(0, t_max, 100)
     C_t = C_in * (1 - np.exp(-t_points / tau)) + C_initial * np.exp(-t_points / tau)
-    
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(t_points, C_t, color='blue', label='Concentration C(t)')
     ax.axhline(y=C_initial, color='red', linestyle='--', label=f'Initial concentration ({C_initial})')
     ax.axhline(y=C_in, color='blue', linestyle='--', label=f'Inlet concentration ({C_in})')
     ax.set_xlabel('Time (min)')
     ax.set_ylabel('Concentration (mol/L)')
-    ax.set_title('Response to a step increase in a CSTR')
+    ax.set_title('Response to a step increase in a CFSTR')
     ax.grid(True, linestyle=':')
     ax.legend()
     st.pyplot(fig)
@@ -54,21 +54,21 @@ def model_pfr_tracer():
     U = st.slider("Average Fluid Velocity (U) [m/s]", 0.01, 0.5, 0.05, key="u3")
     D = st.slider("Axial Dispersion Coefficient (D) [m^2/s]", 0.001, 0.05, 0.005, key="d3")
     M = st.slider("Mass of Tracer Injected (M) [mol]", 0.1, 5.0, 1.0, key="m3")
-    
+
     A = np.pi * (Dia / 2) ** 2
     tau = L / U
-    
+
     t_start = 0.5 * tau
     t_end = 2.0 * tau
     t_points = np.linspace(t_start, t_end, 500)
-    
+
     C_outlet = np.zeros_like(t_points)
     for i, t in enumerate(t_points):
         if t > 0:
             denominator_sqrt = np.sqrt(4 * np.pi * D * t)
             exponent = -((L - U * t)**2) / (4 * D * t)
             C_outlet[i] = (M / (A * denominator_sqrt)) * np.exp(exponent)
-            
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(t_points, C_outlet, color='purple', label='Outlet Concentration C(L,t)')
     ax.axvline(x=tau, color='gray', linestyle='--', label=f'Ideal PFR Residence Time ({tau:.1f} s)')
@@ -80,52 +80,52 @@ def model_pfr_tracer():
     st.pyplot(fig)
 
 def model_cstr_reaction():
-    st.header("4. Steady-State & Transient Solutions for 1st-Order Reaction in a CSTR")
+    st.header("4. Steady-State & Transient Solutions for 1st-Order Reaction in a CFSTR")
     V = st.slider("Reactor Volume (V) [L]", 10, 500, 100, key="v4")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 1, 50, 10, key="f4")
     C_A_in = st.slider("Inlet Concentration of A [mol/L]", 0.1, 10.0, 2.0, key="cain4")
     k = st.slider("First-order rate constant (k) [1/min]", 0.01, 1.0, 0.1, key="k4")
     C_A_initial = st.slider("Initial Concentration [mol/L]", 0.0, 5.0, 0.5, key="cainit4")
-    
+
     tau = V / F
     C_A_ss = C_A_in / (1 + k * tau)
     t_max = 5 * tau
     t_points = np.linspace(0, t_max, 200)
     C_A_transient = C_A_ss + (C_A_initial - C_A_ss) * np.exp(-(1/tau + k) * t_points)
-    
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(t_points, C_A_transient, color='blue', label='Transient Concentration C_A(t)')
     ax.axhline(y=C_A_ss, color='red', linestyle='--', label=f'Steady-State ({C_A_ss:.3f})')
     ax.axhline(y=C_A_in, color='green', linestyle=':', label=f'Inlet Concentration ({C_A_in})')
     ax.set_xlabel('Time (min)')
     ax.set_ylabel('Concentration of A (mol/L)')
-    ax.set_title('CSTR Transient Response to Steady-State with 1st-Order Reaction')
+    ax.set_title('CFSTR Transient Response to Steady-State with 1st-Order Reaction')
     ax.grid(True, linestyle=':')
     ax.legend()
     st.pyplot(fig)
 
 def model_cstr_series():
-    st.header("5. Steady-State CSTRs in Series with Decay")
-    N = st.slider("Number of CSTRs in series (N)", 1, 10, 3, key="n5")
+    st.header("5. Steady-State CFSTRs in Series with Decay")
+    N = st.slider("Number of CFSTRs in series (N)", 1, 10, 3, key="n5")
     V_total = st.slider("Total Volume (V_total) [L]", 500, 5000, 3000, key="v5")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 10, 500, 100, key="f5")
-    C_A0 = st.slider("Inlet Concentration to first CSTR [mol/L]", 10, 200, 100, key="ca05")
+    C_A0 = st.slider("Inlet Concentration to first CFSTR [mol/L]", 10, 200, 100, key="ca05")
     k = st.slider("First-order rate constant (k) [1/min]", 0.01, 0.5, 0.1, key="k5")
-    
+
     V_i = V_total / N
     C_A_out_series = []
     C_A_in_current = C_A0
-    
+
     for i in range(N):
         tau_i = V_i / F
         C_A_out = C_A_in_current / (1 + k * tau_i)
         C_A_out_series.append(C_A_out)
         C_A_in_current = C_A_out
-        
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(range(1, N + 1), C_A_out_series, marker='o', linestyle='-', color='blue', label='Outlet Concentration')
     ax.axhline(y=C_A0, color='green', linestyle='--', label=f'Feed Inlet ({C_A0})')
-    ax.set_xlabel('CSTR Stage')
+    ax.set_xlabel('CFSTR Stage')
     ax.set_ylabel('Concentration (mol/L)')
     ax.set_title('Steady-State Concentration Profile across Series Stages')
     ax.set_xticks(range(1, N + 1))
@@ -139,22 +139,22 @@ def model_pfr_wehner():
     U = st.slider("Average Fluid Velocity (U) [m/s]", 0.01, 0.5, 0.05, key="u6")
     D = st.slider("Axial Dispersion Coefficient (D) [m^2/s]", 0.001, 0.05, 0.005, key="d6")
     C_in = st.slider("Inlet Concentration for Step [mol/L]", 0.1, 5.0, 1.0, key="cin6")
-    
+
     Pe = (U * L) / D
     tau = L / U
     t_max = 3 * tau
     t_points = np.linspace(0.01, t_max, 500)
-    
+
     C_outlet_ww = np.zeros_like(t_points)
     for i, t in enumerate(t_points):
         term1_arg = (1/2) * np.sqrt(Pe) * (t - tau) / np.sqrt(t * tau)
         term1 = 0.5 * (1 + sp.erf(term1_arg))
-        
+
         term2_arg = (1/2) * np.sqrt(Pe) * (t + tau) / np.sqrt(t * tau)
         term2 = 0.5 * np.exp(Pe) * sp.erfc(term2_arg)
-        
+
         C_outlet_ww[i] = C_in * (term1 + term2)
-        
+
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(t_points, C_outlet_ww, color='darkorange', label='Outlet Concentration C(L,t)')
     ax.axvline(x=tau, color='gray', linestyle='--', label=f'Ideal PFR Residence Time ({tau:.1f} s)')
