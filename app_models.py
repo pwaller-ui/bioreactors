@@ -5,6 +5,21 @@ import scipy.special as sp
 
 def model_cfstr_decay():
     st.header("1. CFSTR Decay (No Input)")
+    
+    # Display Reactor Schematic & Equation
+    st.subheader("Reactor Diagram & Equations")
+    st.code("""
+    Feed (F, C_in=0)    |~~~~~~~~~~~~~|
+    -------------------> |    CFSTR    | -----------------> Outlet (F, C)
+                         |  Volume (V) |
+                         |  Conc. (C)  |
+                         |_____________|
+    """)
+    
+    st.markdown("**Transient Mass Balance Equation (No Inlet reactant):**")
+    st.latex(r"V \frac{dC}{dt} = - F C")
+    st.latex(r"C(t) = C_0 e^{-\frac{t}{\tau}} \quad \text{where} \quad \tau = \frac{V}{F}")
+
     V = st.slider("Reactor Volume (V) [L]", 10, 500, 100, key="v1")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 1, 50, 10, key="f1")
     C_initial = st.slider("Initial Concentration [mol/L]", 0.1, 10.0, 2.0, key="c_init1")
@@ -26,6 +41,21 @@ def model_cfstr_decay():
 
 def model_cfstr_step():
     st.header("2. CFSTR Step Increase in Inlet Concentration")
+    
+    # Display Reactor Schematic & Equation
+    st.subheader("Reactor Diagram & Equations")
+    st.code("""
+    Feed (F, C_in)      |~~~~~~~~~~~~~|
+    -------------------> |    CFSTR    | -----------------> Outlet (F, C)
+                         |  Volume (V) |
+                         |  Conc. (C)  |
+                         |_____________|
+    """)
+    
+    st.markdown("**Step Response Mass Balance Equation:**")
+    st.latex(r"V \frac{dC}{dt} = F C_{in} - F C")
+    st.latex(r"C(t) = C_{in} \left(1 - e^{-\frac{t}{\tau}}\right) + C_0 e^{-\frac{t}{\tau}}")
+
     V = st.slider("Reactor Volume (V) [L]", 100, 2000, 1000, key="v2")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 0.5, 20.0, 1.0, key="f2")
     C_in = st.slider("New Inlet Concentration (C_in) [mol/L]", 0.1, 10.0, 5.0, key="cin2")
@@ -49,6 +79,20 @@ def model_cfstr_step():
 
 def model_pfr_tracer():
     st.header("3. Advection-Dispersion Model for PFR Tracer Pulse")
+    
+    # Display Reactor Schematic & Equation
+    st.subheader("Reactor Diagram & Equations")
+    st.code("""
+    Tracer Pulse (M)     _____________________________
+    -------------------> [===  Plug Flow Reactor   ===] -----------------> Outlet C(L, t)
+                         [=== Length (L), Area (A) ===]
+                         -----------------------------
+    """)
+    
+    st.markdown("**1D Advection-Dispersion Equation for an Impulse Tracer Injection:**")
+    st.latex(r"\frac{\partial C}{\partial t} = D \frac{\partial^2 C}{\partial x^2} - U \frac{\partial C}{\partial x}")
+    st.latex(r"C(L,t) = \frac{M}{A \sqrt{4 \pi D t}} \exp\left( -\frac{(L - Ut)^2}{4 D t} \right)")
+
     L = st.slider("Reactor Length (L) [m]", 1.0, 50.0, 10.0, key="l3")
     Dia = st.slider("Reactor Diameter (Dia) [m]", 0.01, 1.0, 0.1, key="dia3")
     U = st.slider("Average Fluid Velocity (U) [m/s]", 0.01, 0.5, 0.05, key="u3")
@@ -81,6 +125,22 @@ def model_pfr_tracer():
 
 def model_cstr_reaction():
     st.header("4. Steady-State & Transient Solutions for 1st-Order Reaction in a CFSTR")
+    
+    # Display Reactor Schematic & Equation
+    st.subheader("Reactor Diagram & Equations")
+    st.code("""
+    Feed C_A_in (F)      |~~~~~~~~~~~~~|
+    -------------------> |    CFSTR    | -----------------> Product C_A (F)
+                         |   A -> B    |
+                         | Rate = k*C_A|
+                         |_____________|
+    """)
+    
+    st.markdown("**Transient Reaction Mass Balance:**")
+    st.latex(r"V \frac{dC_A}{dt} = F C_{A,in} - F C_A - k C_A V")
+    st.markdown("**Analytical Solution:**")
+    st.latex(r"C_A(t) = C_{A,ss} + (C_{A,0} - C_{A,ss}) e^{-\left(\frac{1}{\tau} + k\right)t} \quad \text{where} \quad C_{A,ss} = \frac{C_{A,in}}{1 + k\tau}")
+
     V = st.slider("Reactor Volume (V) [L]", 10, 500, 100, key="v4")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 1, 50, 10, key="f4")
     C_A_in = st.slider("Inlet Concentration of A [mol/L]", 0.1, 10.0, 2.0, key="cain4")
@@ -106,6 +166,20 @@ def model_cstr_reaction():
 
 def model_cstr_series():
     st.header("5. Steady-State CFSTRs in Series with Decay")
+    
+    # Display Reactor Schematic & Equation
+    st.subheader("Reactor Diagram & Equations")
+    st.code("""
+    Feed C_A0    [Stage 1]       [Stage 2]               [Stage N]
+    ----------> |~~~~~~~~~| --> |~~~~~~~~~| --> ... --> |~~~~~~~~~| ----------> Output C_AN
+                | V_total |     | V_total |             | V_total |
+                |   / N   |     |   / N   |             |   / N   |
+                |_________|     |_________|             |_________|
+    """)
+    
+    st.markdown("**Steady-State Outlet Concentration for Stage $i$:**")
+    st.latex(r"C_{A,i} = \frac{C_{A,i-1}}{1 + k \tau_i} \quad \text{where} \quad \tau_i = \frac{V_{total}}{N \cdot F}")
+
     N = st.slider("Number of CFSTRs in series (N)", 1, 10, 3, key="n5")
     V_total = st.slider("Total Volume (V_total) [L]", 500, 5000, 3000, key="v5")
     F = st.slider("Volumetric Flow Rate (F) [L/min]", 10, 500, 100, key="f5")
@@ -135,6 +209,20 @@ def model_cstr_series():
 
 def model_pfr_wehner():
     st.header("6. PFR with Step Input and Axial Dispersion (Wehner-Wilhelm)")
+    
+    # Display Reactor Schematic & Equation
+    st.subheader("Reactor Diagram & Equations")
+    st.code("""
+    Step Inlet (C_in)    ____________________________________
+    -------------------> [=== PFR with Axial Dispersion   ===] -----------------> Output C(L, t)
+                         [===    Wehner-Wilhelm Model     ===]
+                         ------------------------------------
+    """)
+    
+    st.markdown("**Analytical Solution for Step Change with Axial Dispersion:**")
+    st.latex(r"\frac{C(L,t)}{C_{in}} = \frac{1}{2}\text{erf}\left[ \frac{1}{2}\sqrt{Pe}\frac{t - \tau}{\sqrt{t \tau}} \right] + \frac{1}{2}\exp(Pe)\text{erfc}\left[ \frac{1}{2}\sqrt{Pe}\frac{t + \tau}{\sqrt{t \tau}} \right]")
+    st.latex(r"\text{where Peclet Number } Pe = \frac{U L}{D} \quad \text{and} \quad \tau = \frac{L}{U}")
+
     L = st.slider("Reactor Length (L) [m]", 1.0, 50.0, 10.0, key="l6")
     U = st.slider("Average Fluid Velocity (U) [m/s]", 0.01, 0.5, 0.05, key="u6")
     D = st.slider("Axial Dispersion Coefficient (D) [m^2/s]", 0.001, 0.05, 0.005, key="d6")
