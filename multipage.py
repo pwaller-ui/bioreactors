@@ -20,9 +20,10 @@ selection = st.sidebar.radio("Go to Model:", [
 ])
 
 if selection == "Home":
-    # Import local app script structure
+    # Dynamically locate app.py depending on whether we are in Colab or Streamlit Cloud
     import os
-    with open("streamlit_app/app.py") as f:
+    target_path = "app.py" if os.path.exists("app.py") else "streamlit_app/app.py"
+    with open(target_path) as f:
         code = f.read()
     exec(code)
 elif selection == "1. CFSTR Decay (No Input)":
