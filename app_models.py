@@ -7,7 +7,7 @@ def model_cfstr_decay():
     st.header("1. CFSTR Decay (No Input)")
     st.subheader("Reactor Diagram & Equations")
     st.code("""
-    Feed (F, C_in=0)    |~~~~~~~~~~~~~|
+    Feed (F, C_in=0)     |~~~~~~~~~~~~~|
     -------------------> |    CFSTR    | -----------------> Outlet (F, C)
                          |  Volume (V) |
                          |  Conc. (C)  |
@@ -40,7 +40,7 @@ def model_cfstr_step():
     st.header("2. CFSTR Step Increase in Inlet Concentration")
     st.subheader("Reactor Diagram & Equations")
     st.code("""
-    Feed (F, C_in)      |~~~~~~~~~~~~~|
+    Feed (F, C_in)       |~~~~~~~~~~~~~|
     -------------------> |    CFSTR    | -----------------> Outlet (F, C)
                          |  Volume (V) |
                          |  Conc. (C)  |
@@ -79,7 +79,10 @@ def model_pfr_tracer():
                          [=== Length (L), Area (A) ===]
                          -----------------------------
     """)
+    st.markdown("**1D Advection-Dispersion Equation with Dimensionless Peclet Number ($Pe$):**")
+    st.latex(r"\frac{\partial C}{\partial t} = D \frac{\partial^2 C}{\partial x^2} - U \frac{\partial C}{\partial x}")
     st.latex(r"C(L,t) = \frac{M}{A \sqrt{4 \pi D t}} \exp\left( -\frac{(L - Ut)^2}{4 D t} \right)")
+    st.latex(r"\text{Peclet Number (ratio of advection to dispersion rate): } Pe = \frac{U L}{D}")
 
     L = st.slider("Reactor Length (L) [m]", 1.0, 50.0, 10.0, key="l3")
     Dia = st.slider("Reactor Diameter (Dia) [m]", 0.01, 1.0, 0.1, key="dia3")
@@ -89,6 +92,10 @@ def model_pfr_tracer():
 
     A = np.pi * (Dia / 2) ** 2
     tau = L / U
+    Pe_calc = (U * L) / D
+    
+    st.metric(label="Calculated Peclet Number (Pe)", value=f"{Pe_calc:.2f}")
+    
     t_start = 0.5 * tau
     t_end = 2.0 * tau
     t_points = np.linspace(t_start, t_end, 500)
