@@ -4,7 +4,7 @@ import numpy as np
 
 def run_quiz():
     st.header("⚗  Dynamic Reactor Engineering Quiz")
-    st.markdown("**Instructions:** Below are randomized calculation challenges. Use the simulator pages in the sidebar to visualize the reactions, test your formulas, and check your answers!")
+    st.markdown("**Instructions:** Below are randomized calculation and formula structure challenges. Use the simulator pages in the sidebar to visualize the reactions, test your formulas, and check your answers!")
 
     # Initialize random parameters once per quiz attempt
     if "quiz_seed_data" not in st.session_state or st.session_state.get("reset_quiz", False):
@@ -50,35 +50,66 @@ def run_quiz():
         d5 = random.choice([0.002, 0.005, 0.01, 0.02])
         pe5 = (u5 * l5) / d5
 
+        # Question 6 Setup: Residence Time Equation Match
+        v6 = random.choice([80, 120, 160])
+        f6 = random.choice([4, 8, 16])
+        correct_eq6 = f"tau = {v6} / {f6}"
+        distractors_eq6 = [
+            f"tau = {f6} / {v6}",
+            f"tau = {v6} * {f6}",
+            f"tau = {v6} / ({f6} * 60)"
+        ]
+
+        # Question 7 Setup: Steady-State concentration Equation Match
+        v7 = random.choice([150, 250])
+        f7 = 10
+        c_in7 = random.choice([3.0, 5.0])
+        k7 = random.choice([0.05, 0.15])
+        tau7 = v7 / f7
+        correct_eq7 = f"C_A = {c_in7} / (1 + {k7} * {tau7})"
+        distractors_eq7 = [
+            f"C_A = {c_in7} * (1 + {k7} * {tau7})",
+            f"C_A = {k7} / (1 + {c_in7} * {tau7})",
+            f"C_A = {c_in7} / (1 + {k7} / {tau7})"
+        ]
+
+        # Question 8 Setup: Series Reactor concentration Equation Match
+        v_total8 = random.choice([800, 1200])
+        f8 = 50
+        c_in8 = random.choice([50, 150])
+        k8 = 0.2
+        tau_i8 = (v_total8 / 2) / f8
+        correct_eq8 = f"C_A2 = {c_in8} / (1 + {k8} * {tau_i8})^2"
+        distractors_eq8 = [
+            f"C_A2 = {c_in8} / (1 + {k8} * {v_total8 / f8})^2",
+            f"C_A2 = {c_in8} * (1 + {k8} * {tau_i8})^2",
+            f"C_A2 = {c_in8} / (1 + {k8} * {tau_i8})"
+        ]
+
         st.session_state.quiz_seed_data = {
             "q1": {"v": v1, "f": f1, "correct": tau1},
             "q2": {"v": v2, "f": f2, "c_in": c_in2, "k": k2, "correct": ans2},
             "q3": {"v_total": v_total3, "f": f3, "c_in": c_in3, "k": k3, "correct": ans3},
             "q4": {"m": m4, "a": a4, "l": l4, "u": u4, "d": d4, "t": t4, "correct": ans4},
-            "q5": {"u": u5, "l": l5, "d": d5, "correct": pe5}
+            "q5": {"u": u5, "l": l5, "d": d5, "correct": pe5},
+            "q6": {"v": v6, "f": f6, "correct_eq": correct_eq6, "distractors": distractors_eq6},
+            "q7": {"v": v7, "f": f7, "c_in": c_in7, "k": k7, "tau": tau7, "correct_eq": correct_eq7, "distractors": distractors_eq7},
+            "q8": {"v_total": v_total8, "f": f8, "c_in": c_in8, "k": k8, "tau_i": tau_i8, "correct_eq": correct_eq8, "distractors": distractors_eq8}
         }
         st.session_state.reset_quiz = False
 
     data = st.session_state.quiz_seed_data
 
-    # Generate options dynamically with realistic distractors (at least 6 options for Q4)
+    # Generate options dynamically with realistic distractors
     def get_options(correct_val, unit="", extended_options=False):
         if extended_options:
-            # Generate 6 distinct choices
-            options = [
-                correct_val,
-                correct_val * 0.4,
-                correct_val * 1.8,
-                correct_val * 0.1,
-                correct_val * 2.5,
-                correct_val + (1.2 if correct_val > 1 else 0.15)
-            ]
+            options = [correct_val, correct_val * 0.4, correct_val * 1.8, correct_val * 0.1, correct_val * 2.5, correct_val + (1.2 if correct_val > 1 else 0.15)]
         else:
             options = [correct_val, correct_val * 0.5, correct_val * 2.0, correct_val + 1.5]
         options = sorted(list(set([round(x, 2) for x in options])))
         return [f"{x} {unit}".strip() for x in options]
 
-    # Render Questions
+    # Render Questions 1 to 5
     st.subheader("Question 1: CFSTR Residence Time")
     q1_text = f"A CFSTR has a volume of **{data['q1']['v']} L** and operates at a volumetric flow rate of **{data['q1']['f']} L/min**. What is its space time (residence time, &tau;) in minutes?"
     st.markdown(q1_text)
@@ -119,6 +150,29 @@ def run_quiz():
 
     st.markdown("---")
 
+    # New structural questions with equations containing substituted variables
+    st.subheader("Question 6: Formula Structure Match (Residence Time)")
+    q6_text = f"A chemical reactor has a static fluid volume $V = {data['q6']['v']}\\text{{ L}}$ and operates with a flow rate $F = {data['q6']['f']}\\text{{ L/min}}$. Which formula maps these numerical parameters to find the residence time $\\tau$ correctly?"
+    st.markdown(q6_text)
+    q6_choices = sorted(list(set([data['q6']['correct_eq']] + data['q6']['distractors'])))
+    ans6_user = st.radio("Choose the correctly mapped formulation:", q6_choices, key="user_q6", disabled=st.session_state.get("quiz_submitted", False))
+
+    st.markdown("---")
+
+    st.subheader("Question 7: Formula Structure Match (SS CFSTR Reaction)")
+    q7_text = f"A CFSTR is supplied with reactant concentration $C_{{A,in}} = {data['q7']['c_in']}\\text{{ mol/L}}$, operating with a reaction rate constant $k = {data['q7']['k']}\\text{{ min}}^{{-1}}$ and reactor space-time $\\tau = {data['q7']['tau']}\\text{{ min}}$. Identify the correct steady-state concentration equation structure with these parameters."
+    st.markdown(q7_text)
+    q7_choices = sorted(list(set([data['q7']['correct_eq']] + data['q7']['distractors'])))
+    ans7_user = st.radio("Choose the correctly mapped SS equation:", q7_choices, key="user_q7", disabled=st.session_state.get("quiz_submitted", False))
+
+    st.markdown("---")
+
+    st.subheader("Question 8: Formula Structure Match (Series CFSTRs)")
+    q8_text = f"For two identical CSTRs in series with an inlet concentration $C_{{A,0}} = {data['q8']['c_in8']}\\text{{ mol/L}}$, decay rate constant $k = {data['q8']['k']}\\text{{ min}}^{{-1}}$ and individual stage space-time $\\tau_i = {data['q8']['tau_i']}\\text{{ min}}$. Select the correct outlet concentration ($C_{{A,2}}$) formula structure."
+    st.markdown(q8_text)
+    q8_choices = sorted(list(set([data['q8']['correct_eq']] + data['q8']['distractors'])))
+    ans8_user = st.radio("Choose the correctly mapped series equation:", q8_choices, key="user_q8", disabled=st.session_state.get("quiz_submitted", False))
+
     if "quiz_submitted" not in st.session_state:
         st.session_state.quiz_submitted = False
 
@@ -128,51 +182,24 @@ def run_quiz():
             st.rerun()
     else:
         score = 0
-        total_questions = 5
+        total_questions = 8
 
-        # Grade Q1
-        q1_correct_str = f"{round(data['q1']['correct'], 2)} min"
-        if ans1_user == q1_correct_str:
+        # Q1-Q5 Grading
+        if ans1_user == f"{round(data['q1']['correct'], 2)} min": score += 1
+        if ans2_user == f"{round(data['q2']['correct'], 2)} mol/L": score += 1
+        if ans3_user == f"{round(data['q3']['correct'], 2)} mol/L": score += 1
+        if ans4_user == f"{round(data['q4']['correct'], 2)} mol/m³": score += 1
+        if ans5_user == f"{round(data['q5']['correct'], 2)}": score += 1
+
+        # Q6-Q8 Equation matches validation
+        if ans6_user == data['q6']['correct_eq']:
             score += 1
-            st.success(f"✔  **Question 1 Correct!** \n\n **Formula:** $\\tau = V / F = {data['q1']['v']} / {data['q1']['f']} = {round(data['q1']['correct'], 2)}$ minutes.")
+            st.success(f"✔  **Question 6 Correct!** Formulation: `{data['q6']['correct_eq']}`")
         else:
-            st.error(f"✖  **Question 1 Incorrect.** Your answer: {ans1_user}. Correct: {q1_correct_str}.")
+            st.error(f"✖  **Question 6 Incorrect.** Selected: `{ans6_user}`. Correct: `{data['q6']['correct_eq']}`")
 
-        # Grade Q2
-        q2_correct_str = f"{round(data['q2']['correct'], 2)} mol/L"
-        if ans2_user == q2_correct_str:
+        if ans7_user == data['q7']['correct_eq']:
             score += 1
-            st.success(f"✔  **Question 2 Correct!** \n\n **Formula:** $C_{{A,ss}} = C_{{A,in}} / (1 + k\\tau) = {data['q2']['c_in']} / (1 + {data['q2']['k']} \\times {data['q2']['v']/data['q2']['f']}) = {round(data['q2']['correct'], 2)}$ mol/L.")
+            st.success(f"✔  **Question 7 Correct!** Formulation: `{data['q7']['correct_eq']}`")
         else:
-            st.error(f"✖  **Question 2 Incorrect.** Your answer: {ans2_user}. Correct: {q2_correct_str}.")
-
-        # Grade Q3
-        q3_correct_str = f"{round(data['q3']['correct'], 2)} mol/L"
-        if ans3_user == q3_correct_str:
-            score += 1
-            st.success(f"✔  **Question 3 Correct!** \n\n **Formula:** $C_{{A,2}} = C_{{A,0}} / (1 + k\\tau_i)^2$ where $\\tau_i = (V_{{total}}/2) / F = {data['q3']['v_total']/(2*data['q3']['f'])} = {round(data['q3']['correct'], 2)}$ mol/L.")
-        else:
-            st.error(f"✖  **Question 3 Incorrect.** Your answer: {ans3_user}. Correct: {q3_correct_str}.")
-
-        # Grade Q4
-        q4_correct_str = f"{round(data['q4']['correct'], 2)} mol/m³"
-        if ans4_user == q4_correct_str:
-            score += 1
-            st.success(f"✔  **Question 4 Correct!** \n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right) = {round(data['q4']['correct'], 2)}$ mol/m³.")
-        else:
-            st.error(f"✖  **Question 4 Incorrect.** Your answer: {ans4_user}. Correct: {q4_correct_str}.")
-
-        # Grade Q5
-        q5_correct_str = f"{round(data['q5']['correct'], 2)}"
-        if ans5_user == q5_correct_str:
-            score += 1
-            st.success(f"✔  **Question 5 Correct!** \n\n **Formula:** $Pe = \\frac{{U L}}{{D}} = \\frac{{{data['q5']['u']} \\times {data['q5']['l']}}}{{{data['q5']['d']}}} = {round(data['q5']['correct'], 2)}$.")
-        else:
-            st.error(f"✖  **Question 5 Incorrect.** Your answer: {ans5_user}. Correct: {q5_correct_str}.")
-
-        st.metric(label="Score", value=f"{score} / {total_questions}", delta=f"{(score/total_questions)*100:.0f}%")
-
-        if st.button("Retake Quiz (New Numbers)"):
-            st.session_state.quiz_submitted = False
-            st.session_state.reset_quiz = True
-            st.rerun()
+            st.error(f
