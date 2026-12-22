@@ -1,0 +1,103 @@
+import streamlit as st
+import random
+
+def run_quiz():
+    st.header("🧪 Dynamic Reactor Engineering Quiz")
+    st.markdown("**Instructions:** Below are randomized calculation challenges. Use the simulator pages in the sidebar to visualize the reactions, test your formulas, and check your answers!")
+
+    if "quiz_seed_data" not in st.session_state or st.session_state.get("reset_quiz", False):
+        v1 = random.choice([50, 100, 150, 200, 250])
+        f1 = random.choice([5, 10, 25, 50])
+        tau1 = v1 / f1
+
+        v2 = random.choice([100, 200, 300])
+        f2 = 10
+        c_in2 = random.choice([2.0, 4.0, 6.0])
+        k2 = random.choice([0.05, 0.1, 0.2])
+        tau2 = v2 / f2
+        ans2 = c_in2 / (1 + k2 * tau2)
+
+        v_total3 = random.choice([1000, 2000])
+        f3 = 100
+        c_in3 = random.choice([100, 200])
+        k3 = 0.1
+        v_i3 = v_total3 / 2
+        tau_i3 = v_i3 / f3
+        ans3 = c_in3 / ((1 + k3 * tau_i3) ** 2)
+
+        st.session_state.quiz_seed_data = {
+            "q1": {"v": v1, "f": f1, "correct": tau1},
+            "q2": {"v": v2, "f": f2, "c_in": c_in2, "k": k2, "correct": ans2},
+            "q3": {"v_total": v_total3, "f": f3, "c_in": c_in3, "k": k3, "correct": ans3}
+        }
+        st.session_state.reset_quiz = False
+
+    data = st.session_state.quiz_seed_data
+
+    def get_options(correct_val, unit=""):
+        options = [correct_val, correct_val * 0.5, correct_val * 2.0, correct_val + 1.5]
+        options = sorted(list(set([round(x, 2) for x in options])))
+        return [f"{x} {unit}".strip() for x in options]
+
+    st.subheader("Question 1: CFSTR Residence Time")
+    q1_text = f"A CFSTR has a volume of **{data['q1']['v']} L** and operates at a volumetric flow rate of **{data['q1']['f']} L/min**. What is its space time (residence time, &tau;) in minutes?"
+    st.markdown(q1_text)
+    q1_options = get_options(data['q1']['correct'], "min")
+    ans1_user = st.radio("Select the correct space time:", q1_options, key="user_q1", disabled=st.session_state.get("quiz_submitted", False))
+
+    st.markdown("--- ")
+
+    st.subheader("Question 2: Transient & Steady-State Reaction")
+    q2_text = f"A CFSTR of **{data['q2']['v']} L** operates at a flow rate of **{data['q2']['f']} L/min** with an inlet reactant concentration of **{data['q2']['c_in']} mol/L**. If reactant A undergoes first-order decay with a rate constant $k = {data['q2']['k']} \\text{{ min}}^{{-1}}$, what is the final steady-state outlet concentration?"
+    st.markdown(q2_text)
+    q2_options = get_options(data['q2']['correct'], "mol/L")
+    ans2_user = st.radio("Select the steady-state concentration:", q2_options, key="user_q2", disabled=st.session_state.get("quiz_submitted", False))
+
+    st.markdown("--- ")
+
+    st.subheader("Question 3: Multiple Reactors in Series")
+    q3_text = f"You are operating 2 identical CSTRs in series. The total combined volume is **{data['q3']['v_total']} L** and the volumetric flow rate is **{data['q3']['f']} L/min**. The inlet concentration of feed entering the first reactor is **{data['q3']['c_in']} mol/L**, and the reaction is first-order with $k = {data['q3']['k']} \\text{{ min}}^{{-1}}$. What is the outlet concentration leaving the second reactor?"
+    st.markdown(q3_text)
+    q3_options = get_options(data['q3']['correct'], "mol/L")
+    ans3_user = st.radio("Select the second stage outlet concentration:", q3_options, key="user_q3", disabled=st.session_state.get("quiz_submitted", False))
+
+    st.markdown("--- ")
+
+    if "quiz_submitted" not in st.session_state:
+        st.session_state.quiz_submitted = False
+
+    if not st.session_state.quiz_submitted:
+        if st.button("Submit Answers"):
+            st.session_state.quiz_submitted = True
+            st.rerun()
+    else:
+        score = 0
+        total_questions = 3
+
+        q1_correct_str = f"{round(data['q1']['correct'], 2)} min"
+        if ans1_user == q1_correct_str:
+            score += 1
+            st.success(f"✔️ **Question 1 Correct!** \n\n **Formula:** $\\tau = V / F = {data['q1']['v']} / {data['q1']['f']} = {round(data['q1']['correct'], 2)}$ minutes.")
+        else:
+            st.error(f"❌ **Question 1 Incorrect.** Your answer: {ans1_user}. Correct: {q1_correct_str}.")
+
+        q2_correct_str = f"{round(data['q2']['correct'], 2)} mol/L"
+        if ans2_user == q2_correct_str:
+            score += 1
+            st.success(f"✔️ **Question 2 Correct!** \n\n **Formula:** $C_{{A,ss}} = C_{{A,in}} / (1 + k\\tau) = {data['q2']['c_in']} / (1 + {data['q2']['k']} \\times {data['q2']['v']/data['q2']['f']}) = {round(data['q2']['correct'], 2)}$ mol/L.")
+        else:
+            st.error(f"❌ **Question 2 Incorrect.** Your answer: {ans2_user}. Correct: {q2_correct_str}.")
+
+        q3_correct_str = f"{round(data['q3']['correct'], 2)} mol/L"
+        if ans3_user == q3_correct_str:
+            score += 1
+            st.success(f"✔️ **Question 3 Correct!** \n\n **Formula:** $C_{{A,2}} = C_{{A,0}} / (1 + k\\tau_i)^2$ where $\\tau_i = (V_{{total}}/2) / F = {data['q3']['v_total']/(2*data['q3']['f'])}$ min. Outlet: {round(data['q3']['correct'], 2)} mol/L.")
+        else:
+            st.error(f"❌ **Question 3 Incorrect.** Your answer: {ans3_user}. Correct: {q3_correct_str}.")
+
+        st.metric(label="Score", value=f"{score} / {total_questions}", delta=f"{(score/total_questions)*100:.0f}%")
+
+        if st.button("Retake Quiz (New Numbers)"):
+            st.session_state.quiz_submitted = False
+            st.session_state.reset_quiz = True
+            st.rerun()
