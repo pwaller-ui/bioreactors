@@ -31,7 +31,6 @@ def run_quiz():
         ans3 = c_in3 / ((1 + k3 * tau_i3) ** 2)
 
         # Question 4: PFR Tracer Transient Concentration C(L, t)
-        # C(L,t) = (M / (A * sqrt(4 * pi * D * t))) * exp(-((L - U*t)**2) / (4 * D * t))
         m4 = random.choice([1.0, 2.0])
         dia4 = 0.1
         a4 = np.pi * (dia4 / 2) ** 2
@@ -39,25 +38,43 @@ def run_quiz():
         u4 = random.choice([0.1, 0.2])
         d4 = 0.01
         t4 = 40.0
-        
+
         # Analytical calculation
         denom_sqrt = np.sqrt(4 * np.pi * d4 * t4)
         exponent = -((l4 - u4 * t4)**2) / (4 * d4 * t4)
         ans4 = (m4 / (a4 * denom_sqrt)) * np.exp(exponent)
 
+        # Question 5: PFR Tracer Dispersion (Peclet number Pe = U * L / D)
+        u5 = random.choice([0.02, 0.05, 0.10, 0.20])
+        l5 = random.choice([10.0, 20.0, 40.0, 50.0])
+        d5 = random.choice([0.002, 0.005, 0.01, 0.02])
+        pe5 = (u5 * l5) / d5
+
         st.session_state.quiz_seed_data = {
             "q1": {"v": v1, "f": f1, "correct": tau1},
             "q2": {"v": v2, "f": f2, "c_in": c_in2, "k": k2, "correct": ans2},
             "q3": {"v_total": v_total3, "f": f3, "c_in": c_in3, "k": k3, "correct": ans3},
-            "q4": {"m": m4, "a": a4, "l": l4, "u": u4, "d": d4, "t": t4, "correct": ans4}
+            "q4": {"m": m4, "a": a4, "l": l4, "u": u4, "d": d4, "t": t4, "correct": ans4},
+            "q5": {"u": u5, "l": l5, "d": d5, "correct": pe5}
         }
         st.session_state.reset_quiz = False
 
     data = st.session_state.quiz_seed_data
 
-    # Generate options dynamically with realistic distractors
-    def get_options(correct_val, unit=""):
-        options = [correct_val, correct_val * 0.4, correct_val * 1.8, correct_val + 1.2 if correct_val > 1 else correct_val + 0.15]
+    # Generate options dynamically with realistic distractors (at least 6 options for Q4)
+    def get_options(correct_val, unit="", extended_options=False):
+        if extended_options:
+            # Generate 6 distinct choices
+            options = [
+                correct_val,
+                correct_val * 0.4,
+                correct_val * 1.8,
+                correct_val * 0.1,
+                correct_val * 2.5,
+                correct_val + (1.2 if correct_val > 1 else 0.15)
+            ]
+        else:
+            options = [correct_val, correct_val * 0.5, correct_val * 2.0, correct_val + 1.5]
         options = sorted(list(set([round(x, 2) for x in options])))
         return [f"{x} {unit}".strip() for x in options]
 
@@ -87,10 +104,18 @@ def run_quiz():
     st.markdown("---")
 
     st.subheader("Question 4: PFR Tracer Transient Concentration")
-    q4_text = f"An impulse of **{data['q4']['m']} mol** of tracer is injected into a PFR of length **{data['q4']['l']} m** and diameter **0.1 m** (cross-sectional Area $A = {data['q4']['a']:.4f}\\text{{ m}}^2$). The average velocity is **{data['q4']['u']} m/s** and the axial dispersion coefficient is **{data['q4']['d']} m²/s**. What is the outlet tracer concentration $C(L,t)$ at time $t = {data['q4']['t']} \\text{{ s}}$?"
+    q4_text = f"An impulse of **{data['q4']['m']} mol** of tracer is injected into a PFR of length **{data['q4']['l']} m** and diameter **0.1 m** (cross-sectional Area $A = {data['q4']['a']:.4f}\\text{{ m}}^2$). The average velocity is **{data['q4']['u']} m/s** and the axial dispersion coefficient is **{data['q4']['d']} m/s**. What is the outlet tracer concentration $C(L,t)$ at time $t = {data['q4']['t']} \\text{{ s}}$?"
     st.markdown(q4_text)
-    q4_options = get_options(data['q4']['correct'], "mol/m³")
+    q4_options = get_options(data['q4']['correct'], "mol/m", extended_options=True)
     ans4_user = st.radio("Select the transient concentration:", q4_options, key="user_q4", disabled=st.session_state.get("quiz_submitted", False))
+
+    st.markdown("---")
+
+    st.subheader("Question 5: PFR Tracer Dispersion (Peclet Number)")
+    q5_text = f"A tracer pulse experiment is conducted in a non-ideal Plug Flow Reactor (PFR) of length **{data['q5']['l']} m**. The average fluid velocity is **{data['q5']['u']} m/s** and the axial dispersion coefficient is estimated as **{data['q5']['d']} m/s**. What is the dimensionless Peclet number ($Pe$) of this reactor system?"
+    st.markdown(q5_text)
+    q5_options = get_options(data['q5']['correct'], "")
+    ans5_user = st.radio("Select the correct Peclet number:", q5_options, key="user_q5", disabled=st.session_state.get("quiz_submitted", False))
 
     st.markdown("---")
 
@@ -103,7 +128,7 @@ def run_quiz():
             st.rerun()
     else:
         score = 0
-        total_questions = 4
+        total_questions = 5
 
         # Grade Q1
         q1_correct_str = f"{round(data['q1']['correct'], 2)} min"
@@ -130,12 +155,20 @@ def run_quiz():
             st.error(f"✖  **Question 3 Incorrect.** Your answer: {ans3_user}. Correct: {q3_correct_str}.")
 
         # Grade Q4
-        q4_correct_str = f"{round(data['q4']['correct'], 2)} mol/m³"
+        q4_correct_str = f"{round(data['q4']['correct'], 2)} mol/m"
         if ans4_user == q4_correct_str:
             score += 1
-            st.success(f"✔  **Question 4 Correct!** \n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right)$ \n\n Evaluated parameters: $C({data['q4']['l']}, {data['q4']['t']}) = \\frac{{{data['q4']['m']}}}{{{data['q4']['a']:.4f} \\sqrt{{4 \\pi \\times {data['q4']['d']} \\times {data['q4']['t']}}}}} \\exp\\left(-\\frac{{({data['q4']['l']} - {data['q4']['u']}\\times {data['q4']['t']})^2}}{{4 \\times {data['q4']['d']} \\times {data['q4']['t']}}}\\right) = {round(data['q4']['correct'], 2)}$ mol/m³.")
+            st.success(f"✔  **Question 4 Correct!** \n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right) = {round(data['q4']['correct'], 2)}$ mol/m.")
         else:
-            st.error(f"✖  **Question 4 Incorrect.** Your answer: {ans4_user}. Correct: {q4_correct_str}.\n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right)$")
+            st.error(f"✖  **Question 4 Incorrect.** Your answer: {ans4_user}. Correct: {q4_correct_str}.")
+
+        # Grade Q5
+        q5_correct_str = f"{round(data['q5']['correct'], 2)}"
+        if ans5_user == q5_correct_str:
+            score += 1
+            st.success(f"✔  **Question 5 Correct!** \n\n **Formula:** $Pe = \\frac{{U L}}{{D}} = \\frac{{{data['q5']['u']} \\times {data['q5']['l']}}}{{{data['q5']['d']}}} = {round(data['q5']['correct'], 2)}$.")
+        else:
+            st.error(f"✖  **Question 5 Incorrect.** Your answer: {ans5_user}. Correct: {q5_correct_str}.")
 
         st.metric(label="Score", value=f"{score} / {total_questions}", delta=f"{(score/total_questions)*100:.0f}%")
 
