@@ -150,7 +150,6 @@ def run_quiz():
 
     st.markdown("---")
 
-    # New structural questions with equations containing substituted variables
     st.subheader("Question 6: Formula Structure Match (Residence Time)")
     q6_text = f"A chemical reactor has a static fluid volume $V = {data['q6']['v']}\\text{{ L}}$ and operates with a flow rate $F = {data['q6']['f']}\\text{{ L/min}}$. Which formula maps these numerical parameters to find the residence time $\\tau$ correctly?"
     st.markdown(q6_text)
@@ -185,11 +184,40 @@ def run_quiz():
         total_questions = 8
 
         # Q1-Q5 Grading
-        if ans1_user == f"{round(data['q1']['correct'], 2)} min": score += 1
-        if ans2_user == f"{round(data['q2']['correct'], 2)} mol/L": score += 1
-        if ans3_user == f"{round(data['q3']['correct'], 2)} mol/L": score += 1
-        if ans4_user == f"{round(data['q4']['correct'], 2)} mol/m³": score += 1
-        if ans5_user == f"{round(data['q5']['correct'], 2)}": score += 1
+        q1_correct_str = f"{round(data['q1']['correct'], 2)} min"
+        if ans1_user == q1_correct_str:
+            score += 1
+            st.success(f"✔  **Question 1 Correct!** \n\n **Formula:** $\\tau = V / F = {data['q1']['v']} / {data['q1']['f']} = {round(data['q1']['correct'], 2)}$ minutes.")
+        else:
+            st.error(f"✖  **Question 1 Incorrect.** Selected: {ans1_user}. Correct: {q1_correct_str}.")
+
+        q2_correct_str = f"{round(data['q2']['correct'], 2)} mol/L"
+        if ans2_user == q2_correct_str:
+            score += 1
+            st.success(f"✔  **Question 2 Correct!** \n\n **Formula:** $C_{{A,ss}} = C_{{A,in}} / (1 + k\\tau) = {data['q2']['c_in']} / (1 + {data['q2']['k']} \\times {data['q2']['v']/data['q2']['f']}) = {round(data['q2']['correct'], 2)}$ mol/L.")
+        else:
+            st.error(f"✖  **Question 2 Incorrect.** Selected: {ans2_user}. Correct: {q2_correct_str}.")
+
+        q3_correct_str = f"{round(data['q3']['correct'], 2)} mol/L"
+        if ans3_user == q3_correct_str:
+            score += 1
+            st.success(f"✔  **Question 3 Correct!** \n\n **Formula:** $C_{{A,2}} = C_{{A,0}} / (1 + k\\tau_i)^2$ where $\\tau_i = {data['q3']['v_total']/(2*data['q3']['f'])} = {round(data['q3']['correct'], 2)}$ mol/L.")
+        else:
+            st.error(f"✖  **Question 3 Incorrect.** Selected: {ans3_user}. Correct: {q3_correct_str}.")
+
+        q4_correct_str = f"{round(data['q4']['correct'], 2)} mol/m³"
+        if ans4_user == q4_correct_str:
+            score += 1
+            st.success(f"✔  **Question 4 Correct!** \n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right) = {round(data['q4']['correct'], 2)}$ mol/m³.")
+        else:
+            st.error(f"✖  **Question 4 Incorrect.** Selected: {ans4_user}. Correct: {q4_correct_str}.")
+
+        q5_correct_str = f"{round(data['q5']['correct'], 2)}"
+        if ans5_user == q5_correct_str:
+            score += 1
+            st.success(f"✔  **Question 5 Correct!** \n\n **Formula:** $Pe = \\frac{{U L}}{{D}} = {round(data['q5']['correct'], 2)}$.")
+        else:
+            st.error(f"✖  **Question 5 Incorrect.** Selected: {ans5_user}. Correct: {q5_correct_str}.")
 
         # Q6-Q8 Equation matches validation
         if ans6_user == data['q6']['correct_eq']:
@@ -202,4 +230,17 @@ def run_quiz():
             score += 1
             st.success(f"✔  **Question 7 Correct!** Formulation: `{data['q7']['correct_eq']}`")
         else:
-            st.error(f
+            st.error(f"✖  **Question 7 Incorrect.** Selected: `{ans7_user}`. Correct: `{data['q7']['correct_eq']}`")
+
+        if ans8_user == data['q8']['correct_eq']:
+            score += 1
+            st.success(f"✔  **Question 8 Correct!** Formulation: `{data['q8']['correct_eq']}`")
+        else:
+            st.error(f"✖  **Question 8 Incorrect.** Selected: `{ans8_user}`. Correct: `{data['q8']['correct_eq']}`")
+
+        st.metric(label="Score", value=f"{score} / {total_questions}", delta=f"{(score/total_questions)*100:.0f}%")
+
+        if st.button("Retake Quiz (New Numbers)"):
+            st.session_state.quiz_submitted = False
+            st.session_state.reset_quiz = True
+            st.rerun()
