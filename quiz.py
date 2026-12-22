@@ -66,11 +66,11 @@ def run_quiz():
         c_in7 = random.choice([3.0, 5.0])
         k7 = random.choice([0.05, 0.15])
         tau7 = v7 / f7
-        correct_eq7 = f"C_A = {c_in7} / (1 + {k7} * {tau7})"
+        correct_eq7 = f"C_A = {c_in7} / (1 + {k7} * {tau7:.1f})"
         distractors_eq7 = [
-            f"C_A = {c_in7} * (1 + {k7} * {tau7})",
-            f"C_A = {k7} / (1 + {c_in7} * {tau7})",
-            f"C_A = {c_in7} / (1 + {k7} / {tau7})"
+            f"C_A = {c_in7} * (1 + {k7} * {tau7:.1f})",
+            f"C_A = {k7} / (1 + {c_in7} * {tau7:.1f})",
+            f"C_A = {c_in7} / (1 + {k7} / {tau7:.1f})"
         ]
 
         # Question 8 Setup: Series Reactor concentration Equation Match
@@ -79,11 +79,11 @@ def run_quiz():
         c_in8 = random.choice([50, 150])
         k8 = 0.2
         tau_i8 = (v_total8 / 2) / f8
-        correct_eq8 = f"C_A2 = {c_in8} / (1 + {k8} * {tau_i8})^2"
+        correct_eq8 = f"C_A2 = {c_in8} / (1 + {k8} * {tau_i8:.1f})^2"
         distractors_eq8 = [
-            f"C_A2 = {c_in8} / (1 + {k8} * {v_total8 / f8})^2",
-            f"C_A2 = {c_in8} * (1 + {k8} * {tau_i8})^2",
-            f"C_A2 = {c_in8} / (1 + {k8} * {tau_i8})"
+            f"C_A2 = {c_in8} / (1 + {k8} * {v_total8 / f8:.1f})^2",
+            f"C_A2 = {c_in8} * (1 + {k8} * {tau_i8:.1f})^2",
+            f"C_A2 = {c_in8} / (1 + {k8} * {tau_i8:.1f})"
         ]
 
         st.session_state.quiz_seed_data = {
@@ -94,7 +94,7 @@ def run_quiz():
             "q5": {"u": u5, "l": l5, "d": d5, "correct": pe5},
             "q6": {"v": v6, "f": f6, "correct_eq": correct_eq6, "distractors": distractors_eq6},
             "q7": {"v": v7, "f": f7, "c_in": c_in7, "k": k7, "tau": tau7, "correct_eq": correct_eq7, "distractors": distractors_eq7},
-            "q8": {"v_total": v_total8, "f": f8, "c_in": c_in8, "k": k8, "tau_i": tau_i8, "correct_eq": correct_eq8, "distractors": distractors_eq8}
+            "q8": {"v_total": v_total8, "f": f8, "c_in8": c_in8, "k": k8, "tau_i": tau_i8, "correct_eq": correct_eq8, "distractors": distractors_eq8}
         }
         st.session_state.reset_quiz = False
 
@@ -150,6 +150,7 @@ def run_quiz():
 
     st.markdown("---")
 
+    # Formula Matching Questions 6 to 8
     st.subheader("Question 6: Formula Structure Match (Residence Time)")
     q6_text = f"A chemical reactor has a static fluid volume $V = {data['q6']['v']}\\text{{ L}}$ and operates with a flow rate $F = {data['q6']['f']}\\text{{ L/min}}$. Which formula maps these numerical parameters to find the residence time $\\tau$ correctly?"
     st.markdown(q6_text)
@@ -159,7 +160,7 @@ def run_quiz():
     st.markdown("---")
 
     st.subheader("Question 7: Formula Structure Match (SS CFSTR Reaction)")
-    q7_text = f"A CFSTR is supplied with reactant concentration $C_{{A,in}} = {data['q7']['c_in']}\\text{{ mol/L}}$, operating with a reaction rate constant $k = {data['q7']['k']}\\text{{ min}}^{{-1}}$ and reactor space-time $\\tau = {data['q7']['tau']}\\text{{ min}}$. Identify the correct steady-state concentration equation structure with these parameters."
+    q7_text = f"A CFSTR is supplied with reactant concentration $C_{{A,in}} = {data['q7']['c_in']}\\text{{ mol/L}}$, operating with a reaction rate constant $k = {data['q7']['k']}\\text{{ min}}^{{-1}}$ and reactor space-time $\\tau = {data['q7']['tau']:.1f}\\text{{ min}}$. Identify the correct steady-state concentration equation structure with these parameters."
     st.markdown(q7_text)
     q7_choices = sorted(list(set([data['q7']['correct_eq']] + data['q7']['distractors'])))
     ans7_user = st.radio("Choose the correctly mapped SS equation:", q7_choices, key="user_q7", disabled=st.session_state.get("quiz_submitted", False))
@@ -167,7 +168,7 @@ def run_quiz():
     st.markdown("---")
 
     st.subheader("Question 8: Formula Structure Match (Series CFSTRs)")
-    q8_text = f"For two identical CSTRs in series with an inlet concentration $C_{{A,0}} = {data['q8']['c_in8']}\\text{{ mol/L}}$, decay rate constant $k = {data['q8']['k']}\\text{{ min}}^{{-1}}$ and individual stage space-time $\\tau_i = {data['q8']['tau_i']}\\text{{ min}}$. Select the correct outlet concentration ($C_{{A,2}}$) formula structure."
+    q8_text = f"For two identical CSTRs in series with an inlet concentration $C_{{A,0}} = {data['q8']['c_in8']}\\text{{ mol/L}}$, decay rate constant $k = {data['q8']['k']}\\text{{ min}}^{{-1}}$ and individual stage space-time $\\tau_i = {data['q8']['tau_i']:.1f}\\text{{ min}}$. Select the correct outlet concentration ($C_{{A,2}}$) formula structure."
     st.markdown(q8_text)
     q8_choices = sorted(list(set([data['q8']['correct_eq']] + data['q8']['distractors'])))
     ans8_user = st.radio("Choose the correctly mapped series equation:", q8_choices, key="user_q8", disabled=st.session_state.get("quiz_submitted", False))
