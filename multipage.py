@@ -2,12 +2,12 @@ import streamlit as st
 import sys
 import os
 
-# Dynamic Python Path setup to ensure local modules are imported correctly on Streamlit Cloud
+# Force absolute directory containing this script to be in sys.path
 current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:
     sys.path.append(current_dir)
 
-# Set page config ONCE here
+# Set page config ONCE here at the absolute entrypoint of the app
 st.set_page_config(page_title="Chemical Reactor Simulator", layout="wide")
 
 from app_models import (
@@ -23,7 +23,7 @@ from quiz import run_quiz
 st.sidebar.title("Navigation")
 selection = st.sidebar.radio("Go to:", [
     "Home",
-    "🎓 Interactive Quiz",
+    " Interactive Quiz",
     "1. CFSTR Decay (No Input)",
     "2. CFSTR Step Increase",
     "3. PFR Tracer Dispersion",
@@ -37,7 +37,7 @@ if selection == "Home":
     with open(target_path) as f:
         code = f.read()
     exec(code)
-elif selection == "🎓 Interactive Quiz":
+elif selection == " Interactive Quiz":
     run_quiz()
 elif selection == "1. CFSTR Decay (No Input)":
     model_cfstr_decay()
