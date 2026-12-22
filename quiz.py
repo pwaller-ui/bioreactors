@@ -1,15 +1,19 @@
 import streamlit as st
 import random
+import numpy as np
 
 def run_quiz():
     st.header("🧪 Dynamic Reactor Engineering Quiz")
     st.markdown("**Instructions:** Below are randomized calculation challenges. Use the simulator pages in the sidebar to visualize the reactions, test your formulas, and check your answers!")
 
+    # Initialize random parameters once per quiz attempt
     if "quiz_seed_data" not in st.session_state or st.session_state.get("reset_quiz", False):
+        # Question 1: CFSTR Residence Time (tau = V / F)
         v1 = random.choice([50, 100, 150, 200, 250])
         f1 = random.choice([5, 10, 25, 50])
         tau1 = v1 / f1
 
+        # Question 2: CFSTR Steady-State Concentration with 1st-Order Reaction (C_A = C_Ain / (1 + k * tau))
         v2 = random.choice([100, 200, 300])
         f2 = 10
         c_in2 = random.choice([2.0, 4.0, 6.0])
@@ -17,6 +21,8 @@ def run_quiz():
         tau2 = v2 / f2
         ans2 = c_in2 / (1 + k2 * tau2)
 
+        # Question 3: 2 CSTRs in Series (C_A2 = C_A0 / (1 + k*tau_i)^2)
+        # where tau_i = (V_total / 2) / F
         v_total3 = random.choice([1000, 2000])
         f3 = 100
         c_in3 = random.choice([100, 200])
@@ -34,11 +40,14 @@ def run_quiz():
 
     data = st.session_state.quiz_seed_data
 
+    # Generate options dynamically with realistic distractors
     def get_options(correct_val, unit=""):
         options = [correct_val, correct_val * 0.5, correct_val * 2.0, correct_val + 1.5]
+        # Shuffle and format
         options = sorted(list(set([round(x, 2) for x in options])))
         return [f"{x} {unit}".strip() for x in options]
 
+    # Render Questions
     st.subheader("Question 1: CFSTR Residence Time")
     q1_text = f"A CFSTR has a volume of **{data['q1']['v']} L** and operates at a volumetric flow rate of **{data['q1']['f']} L/min**. What is its space time (residence time, &tau;) in minutes?"
     st.markdown(q1_text)
@@ -74,26 +83,29 @@ def run_quiz():
         score = 0
         total_questions = 3
 
+        # Grade Q1
         q1_correct_str = f"{round(data['q1']['correct'], 2)} min"
         if ans1_user == q1_correct_str:
             score += 1
             st.success(f"✔️ **Question 1 Correct!** \n\n **Formula:** $\\tau = V / F = {data['q1']['v']} / {data['q1']['f']} = {round(data['q1']['correct'], 2)}$ minutes.")
         else:
-            st.error(f"❌ **Question 1 Incorrect.** Your answer: {ans1_user}. Correct: {q1_correct_str}.")
+            st.error(f"❌ **Question 1 Incorrect.** Your answer: {ans1_user}. Correct: {q1_correct_str}.\n\n **Formula:** $\\tau = V / F$")
 
+        # Grade Q2
         q2_correct_str = f"{round(data['q2']['correct'], 2)} mol/L"
         if ans2_user == q2_correct_str:
             score += 1
             st.success(f"✔️ **Question 2 Correct!** \n\n **Formula:** $C_{{A,ss}} = C_{{A,in}} / (1 + k\\tau) = {data['q2']['c_in']} / (1 + {data['q2']['k']} \\times {data['q2']['v']/data['q2']['f']}) = {round(data['q2']['correct'], 2)}$ mol/L.")
         else:
-            st.error(f"❌ **Question 2 Incorrect.** Your answer: {ans2_user}. Correct: {q2_correct_str}.")
+            st.error(f"❌ **Question 2 Incorrect.** Your answer: {ans2_user}. Correct: {q2_correct_str}.\n\n **Formula:** $C_{{A,ss}} = C_{{A,in}} / (1 + k\\tau)$ where $\\tau = V/F$")
 
+        # Grade Q3
         q3_correct_str = f"{round(data['q3']['correct'], 2)} mol/L"
         if ans3_user == q3_correct_str:
             score += 1
-            st.success(f"✔️ **Question 3 Correct!** \n\n **Formula:** $C_{{A,2}} = C_{{A,0}} / (1 + k\\tau_i)^2$ where $\\tau_i = (V_{{total}}/2) / F = {data['q3']['v_total']/(2*data['q3']['f'])}$ min. Outlet: {round(data['q3']['correct'], 2)} mol/L.")
+            st.success(f"✔️ **Question 3 Correct!** \n\n **Formula:** $C_{{A,2}} = C_{{A,0}} / (1 + k\\tau_i)^2$ where $\\tau_i = (V_{{total}}/2) / F = {data['q3']['v_total']/2} / {data['q3']['f']} = {data['q3']['v_total']/(2*data['q3']['f'])}$ min. \n\n $C_{{A,2}} = {data['q3']['c_in']} / (1 + {data['q3']['k']} \\times {data['q3']['v_total']/(2*data['q3']['f'])})^2 = {round(data['q3']['correct'], 2)}$ mol/L.")
         else:
-            st.error(f"❌ **Question 3 Incorrect.** Your answer: {ans3_user}. Correct: {q3_correct_str}.")
+            st.error(f"❌ **Question 3 Incorrect.** Your answer: {ans3_user}. Correct: {q3_correct_str}.\n\n **Formula:** $C_{{A,2}} = C_{{A,0}} / (1 + k\\tau_i)^2$ with 2 reactors in series.")
 
         st.metric(label="Score", value=f"{score} / {total_questions}", delta=f"{(score/total_questions)*100:.0f}%")
 

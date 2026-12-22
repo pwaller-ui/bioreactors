@@ -1,4 +1,11 @@
 import streamlit as st
+import sys
+import os
+
+# Dynamic Python Path setup to ensure local modules are imported correctly on Streamlit Cloud
+current_dir = os.path.dirname(os.path.abspath(__file__))
+if current_dir not in sys.path:
+    sys.path.append(current_dir)
 
 # Set page config ONCE here
 st.set_page_config(page_title="Chemical Reactor Simulator", layout="wide")
@@ -26,8 +33,7 @@ selection = st.sidebar.radio("Go to:", [
 ])
 
 if selection == "Home":
-    import os
-    target_path = "app.py" if os.path.exists("app.py") else "streamlit_app/app.py"
+    target_path = os.path.join(current_dir, "app.py")
     with open(target_path) as f:
         code = f.read()
     exec(code)
