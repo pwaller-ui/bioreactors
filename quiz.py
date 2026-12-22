@@ -104,15 +104,15 @@ def run_quiz():
     st.markdown("---")
 
     st.subheader("Question 4: PFR Tracer Transient Concentration")
-    q4_text = f"An impulse of **{data['q4']['m']} mol** of tracer is injected into a PFR of length **{data['q4']['l']} m** and diameter **0.1 m** (cross-sectional Area $A = {data['q4']['a']:.4f}\\text{{ m}}^2$). The average velocity is **{data['q4']['u']} m/s** and the axial dispersion coefficient is **{data['q4']['d']} m/s**. What is the outlet tracer concentration $C(L,t)$ at time $t = {data['q4']['t']} \\text{{ s}}$?"
+    q4_text = f"An impulse of **{data['q4']['m']} mol** of tracer is injected into a PFR of length **{data['q4']['l']} m** and diameter **0.1 m** (cross-sectional Area $A = {data['q4']['a']:.4f}\\text{{ m}}^2$). The average velocity is **{data['q4']['u']} m/s** and the axial dispersion coefficient is **{data['q4']['d']} m²/s**. What is the outlet tracer concentration $C(L,t)$ at time $t = {data['q4']['t']} \\text{{ s}}$?"
     st.markdown(q4_text)
-    q4_options = get_options(data['q4']['correct'], "mol/m", extended_options=True)
+    q4_options = get_options(data['q4']['correct'], "mol/m³", extended_options=True)
     ans4_user = st.radio("Select the transient concentration:", q4_options, key="user_q4", disabled=st.session_state.get("quiz_submitted", False))
 
     st.markdown("---")
 
     st.subheader("Question 5: PFR Tracer Dispersion (Peclet Number)")
-    q5_text = f"A tracer pulse experiment is conducted in a non-ideal Plug Flow Reactor (PFR) of length **{data['q5']['l']} m**. The average fluid velocity is **{data['q5']['u']} m/s** and the axial dispersion coefficient is estimated as **{data['q5']['d']} m/s**. What is the dimensionless Peclet number ($Pe$) of this reactor system?"
+    q5_text = f"A tracer pulse experiment is conducted in a non-ideal Plug Flow Reactor (PFR) of length **{data['q5']['l']} m**. The average fluid velocity is **{data['q5']['u']} m/s** and the axial dispersion coefficient is estimated as **{data['q5']['d']} m²/s**. What is the dimensionless Peclet number ($Pe$) of this reactor system?"
     st.markdown(q5_text)
     q5_options = get_options(data['q5']['correct'], "")
     ans5_user = st.radio("Select the correct Peclet number:", q5_options, key="user_q5", disabled=st.session_state.get("quiz_submitted", False))
@@ -155,10 +155,10 @@ def run_quiz():
             st.error(f"✖  **Question 3 Incorrect.** Your answer: {ans3_user}. Correct: {q3_correct_str}.")
 
         # Grade Q4
-        q4_correct_str = f"{round(data['q4']['correct'], 2)} mol/m"
+        q4_correct_str = f"{round(data['q4']['correct'], 2)} mol/m³"
         if ans4_user == q4_correct_str:
             score += 1
-            st.success(f"✔  **Question 4 Correct!** \n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right) = {round(data['q4']['correct'], 2)}$ mol/m.")
+            st.success(f"✔  **Question 4 Correct!** \n\n **Formula:** $C(L,t) = \\frac{{M}}{{A \\sqrt{{4 \\pi D t}}}} \\exp\\left(-\\frac{{(L-Ut)^2}}{{4Dt}}\\right) = {round(data['q4']['correct'], 2)}$ mol/m³.")
         else:
             st.error(f"✖  **Question 4 Incorrect.** Your answer: {ans4_user}. Correct: {q4_correct_str}.")
 
